@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tag2Cash Earning App</title>
+    
+   <script src='//libtl.com/sdk.js' data-zone='10135844' data-sdk='show_10135844'></script>   
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+    /* Base styles */
+    body { 
+        font-family: 'Nunito', sans-serif; 
+        background-color: #f5f5f5; 
+        color: #212121; 
+    }
+    .dark-bg { background-color: #ffffff; }
+    .card-bg { 
+        background-color: #ffffff; 
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08); 
+        border-radius: 12px;
+    }
+    .text-accent { color: #e65100; }
+    .btn, .btn-accent { 
+        transition: all 0.2s ease-in-out; 
+        transform: scale(1); 
+        font-weight: 600;
+        border-radius: 8px;
+    }
+    .btn:active, .btn-accent:active { transform: scale(0.96); }
+    .btn-accent { background-color: #ff9800; color: #ffffff; }
+    .btn-accent:hover { background-color: #e68900; }
+    .btn-outline-accent { border: 1px solid #ff9800; color: #ff9800; background-color: transparent;}
+    .btn-outline-accent:hover { background-color: #ff9800; color: #ffffff; }
+    .input-field { background-color: #fafafa; border: 1px solid #ddd; color: #212121; border-radius: 8px;}
+    
+    /* Pages */
+    .main-page { display: none; }
+    .main-page.active { display: flex; animation: fadeIn 0.5s ease-in-out; }
+    .sub-page { display: none; }
+    .sub-page.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+    
+    /* Navigation */
+    .bottom-nav a.active { color: #e65100; font-weight: 700; }
+    .notification-dot {
+        position: absolute; top: -2px; right: -2px; 
+        width: 10px; height: 10px; background-color: #ef4444; 
+        border-radius: 50%; border: 2px solid #ffffff; display: none;
+    }
+    
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    /* UID Display */
+    .uid-display {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.75rem;
+        color: #9ca3af;
+    }
+</style>
+    
+</head>
+<body class="max-w-md mx-auto">
+
+    <div id="loader" class="hidden fixed inset-0 dark-bg bg-opacity-75 flex items-center justify-center z-50">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-accent"></div>
+    </div>
+
+    <div id="app-container" class="min-h-screen flex-col main-page active"> 
+        
+        <header class="flex items-center justify-between p-4 sticky top-0 bg-opacity-80 backdrop-blur-md z-10 dark-bg">
+            <div>
+                <h1 class="text-xl font-bold"> Tag2Cash</h1>
+                <p id="user-id-display" class="uid-display">ID: Loading...</p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div id="notification-bell" class="relative cursor-pointer">
+                    <i data-lucide="bell" class="w-6 h-6"></i>
+                    <div id="notification-dot" class="notification-dot"></div>
+                </div>
+                <i data-lucide="user" id="header-profile-btn" class="w-6 h-6 cursor-pointer"></i>
+            </div>
+        </header>
+
+        <main class="flex-grow">
+            
+            <div id="home-page" class="p-4 space-y-6 sub-page active">
+                <div class="card-bg p-4 rounded-lg flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Your Balance</p>
+                        <p class="text-3xl font-bold"><span id="coin-balance">0</span> Coins</p>
+                    </div>
+                    <button id="home-withdraw-btn" class="bg-white text-black font-semibold px-6 py-2 rounded-lg">Withdraw</button>
+                </div>
+                
+                <section>
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-lg font-semibold">Daily Tasks</h2>
+                            <p class="text-sm text-gray-400 mb-4">Complete tasks to get rewards.</p>
+                        </div>
+                        <p class="text-sm text-gray-400">Ads Left: <span id="ads-left-count">...</span></p>
+                    </div>
+                    <div class="space-y-3">
+                        
+                        <div class="bg-orange-500 p-3 rounded-lg flex items-center justify-between text-black">
+                            <div class="flex items-center space-x-3"><span class="text-3xl"></span><div><h3 class="font-bold">Watch Short Ad</h3><p class="text-xs font-medium">Rewarded Interstitial</p></div></div>
+                            <button class="bg-white text-orange-500 font-bold px-6 py-2 rounded-lg text-sm btn" onclick="claimReward('interstitial')">Start Ad</button>
+                        </div>
+                        
+                        <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center space-x-3"><span class="text-3xl"></span><div><h3 class="font-semibold">Watch Long Video Ad</h3><p class="text-xs text-gray-400">Rewarded Video (Big Reward)</p></div></div>
+                            <button class="bg-green-500 text-white font-bold px-6 py-2 rounded-lg text-sm btn" onclick="claimReward('video')">Watch</button>
+                        </div>
+                        
+                        <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center space-x-3"><span class="text-3xl"></span><div><h3 class="font-semibold">Click for Reward</h3><p class="text-xs text-gray-400">Rewarded Popup</p></div></div>
+                            <button class="bg-white text-black font-bold px-6 py-2 rounded-lg text-sm btn" onclick="claimReward('popup')">Start Ad</button>
+                        </div>
+
+                        <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center space-x-3"><span class="text-3xl"></span><div><h3 class="font-semibold">Watch a Video</h3><p class="text-xs text-gray-400">In-App Interstitial</p></div></div>
+                            <button class="bg-gray-700 text-white font-bold px-6 py-2 rounded-lg text-sm btn" onclick="claimReward('inApp')">Start</button>
+                        </div>
+                        
+                        <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center space-x-3"><span class="text-3xl"></span><div><h3 class="font-semibold">View Banner Ad</h3><p class="text-xs text-gray-400">Simple Impression</p></div></div>
+                            <button class="bg-purple-500 text-white font-bold px-6 py-2 rounded-lg text-sm btn" onclick="claimReward('banner')">View</button>
+                        </div>
+                        
+                        <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center space-x-3"><span class="text-3xl"></span><div><h3 class="font-semibold">Play Mini App</h3><p class="text-xs text-gray-400">Get a big reward!</p></div></div>
+                            <button class="bg-blue-500 text-white font-bold px-6 py-2 rounded-lg text-sm btn" onclick="claimReward('miniApp')">Play</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div id="wallet-page" class="p-4 space-y-6 sub-page">
+                <h2 class="text-xl font-bold text-center">My Wallet</h2>
+                <div class="card-bg p-4 rounded-lg">
+                    <h3 class="font-semibold mb-3">Withdraw Earnings</h3>
+                    <p class="text-sm text-gray-400 mb-1">Current Balance: <span class="font-bold text-accent"><span id="wallet-coin-balance">0</span> Coins</span></p>
+                    <p class="text-sm text-gray-400 mb-2">Minimum Withdrawal: <span id="min-withdrawal-info">...</span> Coins</p>
+                    <p class="text-sm text-gray-400 mb-4 font-semibold" id="coin-value-info">...</p>
+                    <input id="withdraw-amount" type="number" placeholder="Enter coin amount" class="w-full p-3 rounded-lg input-field mb-3">
+                    <select id="withdraw-method" class="w-full p-3 rounded-lg input-field mb-3"></select>
+                    <div id="payment-details-container">
+                        <input id="payment-detail-input" type="text" placeholder="Enter details (e.g., Phone number or UPI ID)" class="w-full p-3 rounded-lg input-field">
+                    </div>
+                    <button id="withdraw-btn" class="w-full p-3 rounded-lg btn-accent mt-3">Request Withdrawal</button>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-3">Withdrawal History</h3>
+                    <div id="withdrawal-history-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <div id="refer-page" class="p-4 space-y-6 sub-page">
+                <h2 class="text-xl font-bold text-center">Refer & Earn</h2>
+                <div class="card-bg p-6 rounded-lg text-center">
+                    <p class="text-gray-400 mb-2">Your Referral Code</p>
+                    <div class="bg-orange-100 p-3 rounded-lg flex items-center justify-center mb-4 text-accent">
+                        <span id="referral-code" class="text-2xl font-bold tracking-widest">LOADING...</span>
+                        <button id="copy-code-btn" class="ml-4"><i data-lucide="copy" class="w-6 h-6 text-gray-400"></i></button>
+                    </div>
+                    <p class="text-sm text-gray-400">Share the code with your friends.</p>
+                </div>
+                <button id="share-btn" class="w-full p-3 rounded-lg btn-accent">Share Your Code</button>
+                <div class="card-bg p-4 rounded-lg mt-6">
+                    <h3 class="font-semibold mb-3 text-center">Have a Referral Code?</h3>
+                    <input id="enter-referral-code" type="text" placeholder="Enter code here" class="w-full p-3 rounded-lg input-field mb-3">
+                    <button id="apply-referral-btn" class="w-full p-3 rounded-lg btn-outline-accent">Apply Code</button>
+                </div>
+            </div>
+            
+            <div id="rules-page" class="p-4 space-y-6 sub-page">
+                <h2 class="text-xl font-bold text-center mb-4">Rules</h2>
+                <div class="card-bg p-4 rounded-lg space-y-3">
+                    <p class="text-gray-700">1. Do not use multiple accounts to abuse the system.</p>
+                    <p class="text-gray-700">2. Any kind of fraudulent activity will result in a permanent ban.</p>
+                    <p class="text-gray-700">3. After viewing every 10 ads, click on the 11th ad and visit for 1 minute.</p>
+                    <p class="text-gray-700">4. Join the <a href="https://t.me/tag2cash_bot"> @Tag2Cash_bot</a> group and work.</p>
+                    <p>
+                        <span style="background-color: yellow; color: red; font-weight: bold; padding: 2px 4px; border-radius: 3px;">
+                            Note: Fake referrals will result in immediate ban.
+                        </span>
+                    </p>
+                </div>
+                <div class="text-center mt-4">
+                    <a href="https://t.me/tag2cash_bot/3"><button id="bangla-rules-btn" class="w-full p-3 rounded-lg btn-accent">Bangla</button></a>
+                </div>
+            </div>
+            
+            <div id="profile-page" class="p-4 space-y-6 sub-page">
+                <h2 class="text-xl font-bold text-center mb-4">Profile</h2>
+                <div class="flex flex-col items-center">
+                    <img src="https://placehold.co/100x100/1e1e1e/ff8c00?text=U" class="rounded-full mb-2">
+                    <h2 id="profile-name" class="text-xl font-bold">Guest User</h2>
+                    <p id="profile-email" class="text-gray-400">UID: <span id="profile-uid">...</span></p>
+                    <input id="profile-name-input" type="text" placeholder="Update Name" class="w-full max-w-xs p-3 rounded-lg input-field mt-4">
+                    <button id="update-name-btn" class="w-full max-w-xs mt-3 p-3 rounded-lg btn-outline-accent">Update Name</button>
+                </div>
+            </div>
+            
+            <div id="notifications-page" class="p-4 space-y-4 sub-page">
+                <h2 class="text-xl font-bold text-center">Notifications</h2>
+                <div id="notifications-list" class="space-y-3"></div>
+            </div>
+
+            <div id="admin-page" class="p-4 space-y-6 sub-page">
+                <h2 class="text-xl font-bold text-center">Admin Panel</h2>
+                <p id="admin-status" class="text-center text-red-500 font-semibold hidden">Unauthorized Access</p>
+                
+                <div id="admin-content" class="space-y-4 hidden">
+                    
+                    <div class="card-bg p-4 rounded-lg">
+                        <h3 class="font-bold mb-3">App Configuration (Config)</h3>
+                        <label class="block text-sm font-medium mb-1">Min Withdrawal (Coins)</label>
+                        <input id="admin-min-withdrawal" type="number" class="w-full p-2 input-field mb-3" placeholder="e.g., 5000">
+                        
+                        <label class="block text-sm font-medium mb-1">Daily Ad Limit</label>
+                        <input id="admin-daily-ad-limit" type="number" class="w-full p-2 input-field mb-3" placeholder="e.g., 120">
+                        
+                        <button id="admin-save-config-btn" class="w-full p-2 rounded-lg btn-accent">Save Config</button>
+                    </div>
+                    
+                    <div class="card-bg p-4 rounded-lg">
+                        <h3 class="font-bold mb-3">Push New Notification</h3>
+                        <input id="admin-notif-title" type="text" class="w-full p-2 input-field mb-2" placeholder="Title">
+                        <textarea id="admin-notif-message" class="w-full p-2 input-field mb-3" placeholder="Message to all users"></textarea>
+                        <button id="admin-send-notif-btn" class="w-full p-2 rounded-lg bg-green-500 text-white font-semibold">Send Notification</button>
+                    </div>
+                    
+                    <div class="card-bg p-4 rounded-lg">
+                        <h3 class="font-bold mb-3">User Management</h3>
+                        <input id="admin-user-uid-lookup" type="text" class="w-full p-2 input-field mb-2" placeholder="Enter User UID (e.g., g-a8b2c4d)">
+                        <div id="admin-user-details" class="text-sm text-gray-700 space-y-1 mb-3"></div>
+                        <div class="flex space-x-2">
+                            <button id="admin-lookup-btn" class="flex-1 p-2 rounded-lg btn-outline-accent">Lookup User</button>
+                            <button id="admin-block-btn" class="flex-1 p-2 rounded-lg bg-red-500 text-white font-semibold hidden">Block</button>
+                            <button id="admin-unblock-btn" class="flex-1 p-2 rounded-lg bg-blue-500 text-white font-semibold hidden">Unblock</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card-bg p-4 rounded-lg">
+                        <h3 class="font-bold mb-3">Pending Withdrawals</h3>
+                        <button id="admin-load-withdrawals-btn" class="w-full p-2 rounded-lg btn-outline-accent mb-3">Load Pending</button>
+                        <div id="admin-withdrawal-list" class="space-y-3">
+                            <p class="text-gray-500">No pending requests.</p>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav sticky bottom-0 grid grid-cols-6 items-center text-center py-2 card-bg">
+            <a href="#" class="nav-link active text-accent" data-page="home-page"><i data-lucide="home" class="mx-auto w-6 h-6"></i><span class="text-xs">Home</span></a>
+            <a href="#" class="nav-link" data-page="wallet-page"><i data-lucide="wallet" class="mx-auto w-6 h-6"></i><span class="text-xs">Wallet</span></a>
+            <a href="#" class="nav-link" data-page="refer-page"><i data-lucide="users" class="mx-auto w-6 h-6"></i><span class="text-xs">Refer & Earn</span></a>
+            <a href="#" class="nav-link" data-page="rules-page">
+                <i data-lucide="book" class="mx-auto w-6 h-6"></i>
+                <span class="text-xs">Rules</span>
+            </a>
+            <a href="#" class="nav-link" data-page="profile-page"><i data-lucide="user" class="mx-auto w-6 h-6"></i><span class="text-xs">Profile </span></a>
+            <a href="#" class="nav-link" data-page="admin-page">
+                <i data-lucide="shield" class="mx-auto w-6 h-6"></i>
+                <span class="text-xs">Admin</span>
+            </a>
+        </nav>
+    </div>
+    
+    <div id="custom-alert" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-sm text-center card-bg">
+            <p id="alert-message" class="mb-4 text-black"></p>
+            <button id="alert-ok-btn" class="btn-accent px-6 py-2 rounded-lg">OK</button>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- Firebase Configuration (UPDATED to earning-pro-bot) ---
+        const firebaseConfig = {
+
+  apiKey: "AIzaSyAT_0W3eL5Ipd2yzo-kR4NsggWqXoH_oJg",
+
+  authDomain: "earning-pro-bot.firebaseapp.com",
+
+  databaseURL: "https://earning-pro-bot-default-rtdb.firebaseio.com",
+
+  projectId: "earning-pro-bot",
+
+  storageBucket: "earning-pro-bot.firebasestorage.app",
+
+  messagingSenderId: "917121638705",
+
+  appId: "1:917121638705:web:bd9517193c42d19d0e5010"
+
+};
+        
+        // --- Firebase SDK Imports ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        // Note: Direct write functions (setDoc, updateDoc, increment) are mostly for user's own profile updates (allowed by secure rules) and read operations.
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, getDocs, orderBy, limit } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+        import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-functions.js";
+
+        // --- Firebase Initialization ---
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const functions = getFunctions(app);
+
+        // --- Global Variables ---
+        // ADMIN UID (SET)
+        const ADMIN_UID = "qvNz4haXkhbVhTa2bytCumLhg0n1"; 
+        let currentUID = null; 
+        let userData = null;
+        let appConfig = { 
+            minWithdrawal: 5000, 
+            paymentMethods: ["Nagad", "bKash", "Rocket", "UPI", "Paytm"], 
+            dailyAdLimit: 120, 
+            coinValueCoins: 1000, 
+            coinValueInr: 10 
+        }; 
+
+        // --- DOM Elements ---
+        const loader = document.getElementById('loader');
+        const coinBalanceEl = document.getElementById('coin-balance');
+        const walletCoinBalanceEl = document.getElementById('wallet-coin-balance');
+        const profileNameEl = document.getElementById('profile-name');
+        const profileUIDEl = document.getElementById('profile-uid');
+        const userIDDisplayEl = document.getElementById('user-id-display');
+        const referralCodeEl = document.getElementById('referral-code');
+        const minWithdrawalInfoEl = document.getElementById('min-withdrawal-info');
+        const coinValueInfoEl = document.getElementById('coin-value-info');
+        const withdrawMethodSelect = document.getElementById('withdraw-method');
+        const notificationDot = document.getElementById('notification-dot');
+        const adsLeftCountEl = document.getElementById('ads-left-count');
+        const paymentDetailsContainer = document.getElementById('payment-details-container');
+
+        // --- UID Initialization & Data Fetch ---
+        function generateUniqueId() {
+            return 'g-' + ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+                (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+            ).substring(0, 10);
+        }
+
+        function getOrCreateUID() {
+            let uid = localStorage.getItem('tag2cash_uid');
+            if (!uid) {
+                uid = generateUniqueId();
+                localStorage.setItem('tag2cash_uid', uid);
+            }
+            currentUID = uid;
+            return uid;
+        }
+
+        async function initializeAppUser() {
+            loader.style.display = 'flex';
+            getOrCreateUID();
+            
+            const fetchSuccess = await fetchUserData();
+            
+            if (!fetchSuccess || !userData) {
+                loader.style.display = 'none';
+                return;
+            }
+
+            await fetchAppConfig();
+            
+            if (userData.isBlocked) {
+                showAlert("Your account has been blocked. UID: " + currentUID);
+                loader.style.display = 'none';
+                return;
+            }
+            
+            await checkNewNotifications();
+            updateUI();
+            navigateTo('home-page');
+            loader.style.display = 'none';
+        }
+
+        async function fetchUserData() {
+            if (!currentUID) return false;
+            const userRef = doc(db, "users", currentUID);
+            try {
+                const userSnap = await getDoc(userRef);
+                if (userSnap.exists()) {
+                    userData = userSnap.data();
+                } else {
+                    // Initial guest user creation (allowed by secure rules if UID matches)
+                    const ownReferralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                    const defaultUserData = {
+                        uid: currentUID, 
+                        name: 'Guest User', 
+                        balance: 50, 
+                        referralCode: ownReferralCode, 
+                        referredBy: null,
+                        lastNotificationCheck: serverTimestamp(),
+                        createdAt: serverTimestamp(),
+                        dailyAdCount: 0, 
+                        lastAdWatchDate: new Date().toISOString().split('T')[0], 
+                        isBlocked: false
+                    };
+                    await setDoc(userRef, defaultUserData);
+                    userData = defaultUserData;
+                }
+                return true; 
+            } catch (error) {
+                console.error("Firebase fetch/creation error:", error); 
+                let errorMessage = "An unknown error occurred while loading data.";
+                if (error.message && error.message.includes('Permission Denied')) {
+                    errorMessage = "CRITICAL: Permission Denied. Check Firestore Rules for /users/{userId} read/create access.";
+                }
+                showAlert(`Error occurred while loading user data. ${errorMessage}`);
+                return false; 
+            }
+        }
+
+        async function fetchAppConfig() {
+            // Read access is allowed by secure rules
+            const configRef = doc(db, "config", "main");
+            try {
+                const configSnap = await getDoc(configRef);
+                appConfig = configSnap.exists() ? configSnap.data() : appConfig; 
+            } catch (error) {
+                console.error("Error fetching app config:", error);
+            }
+        }
+        
+        // --- UI Update & Navigation ---
+        function updateUI() {
+            if (!userData) return;
+            const balance = userData.balance || 0;
+            coinBalanceEl.textContent = balance;
+            walletCoinBalanceEl.textContent = balance;
+            
+            userIDDisplayEl.textContent = `ID: ${currentUID.substring(0, 8)}`;
+            profileUIDEl.textContent = currentUID;
+            profileNameEl.textContent = userData.name || 'Guest User';
+            
+            referralCodeEl.textContent = userData.referralCode || '...';
+            minWithdrawalInfoEl.textContent = `${appConfig.minWithdrawal || 5000} Coins`;
+            coinValueInfoEl.textContent = `${appConfig.coinValueCoins || 1000} Coins = BDT${appConfig.coinValueInr || 10}`;
+            
+            withdrawMethodSelect.innerHTML = '';
+            (appConfig.paymentMethods || []).forEach(method => {
+                const option = document.createElement('option');
+                option.value = method;
+                option.textContent = method;
+                withdrawMethodSelect.appendChild(option);
+            });
+            updateDynamicPaymentFields();
+            updateAdsLeftCount();
+        }
+
+        function updateAdsLeftCount() {
+            const today = new Date().toISOString().split('T')[0];
+            if (userData.lastAdWatchDate !== today) {
+                userData.dailyAdCount = 0; 
+            }
+            const adsLeft = Math.max(0, (appConfig.dailyAdLimit || 120) - userData.dailyAdCount);
+            adsLeftCountEl.textContent = adsLeft;
+        }
+
+        function updateDynamicPaymentFields() {
+            const selectedMethod = withdrawMethodSelect.value.toLowerCase();
+            let placeholder = "Enter details (e.g., Phone number or UPI ID)";
+            
+            if (selectedMethod.includes('nagad')) placeholder = "Enter your Nagad Number (e.g., 01XXXXXXXXX)";
+            if (selectedMethod.includes('bkash')) placeholder = "Enter your bKash Number (e.g., 01XXXXXXXXX)";
+            if (selectedMethod.includes('rocket')) placeholder = "Enter your Rocket Number (e.g., 01XXXXXXXXX)";
+            if (selectedMethod.includes('upi')) placeholder = "Enter your UPI ID";
+            if (selectedMethod.includes('paytm')) placeholder = "Enter your Paytm Number";
+
+            paymentDetailsContainer.innerHTML = `<input id="payment-detail-input" type="text" placeholder="${placeholder}" class="w-full p-3 rounded-lg input-field">`;
+        }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active', 'text-accent');
+                if (link.dataset.page === pageId) link.classList.add('active', 'text-accent');
+            });
+        }
+        window.navigateTo = navigateTo;
+        
+        // --- Custom Alert ---
+        function showAlert(message) {
+            document.getElementById('alert-message').textContent = message;
+            document.getElementById('custom-alert').classList.remove('hidden');
+        }
+        function hideAlert() {
+            document.getElementById('custom-alert').classList.add('hidden');
+        }
+
+        // --- Event Listeners ---
+        function setupEventListeners() {
+            document.getElementById('header-profile-btn').addEventListener('click', () => navigateTo('profile-page'));
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = link.dataset.page;
+                    if (pageId === 'wallet-page') loadWithdrawalHistory();
+                    if (pageId === 'notifications-page') loadNotifications(); 
+                    navigateTo(pageId);
+                });
+            });
+            document.getElementById('notification-bell').addEventListener('click', () => { navigateTo('notifications-page'); loadNotifications(); });
+            document.getElementById('copy-code-btn').addEventListener('click', copyReferralCode);
+            document.getElementById('share-btn').addEventListener('click', shareReferralCode);
+            document.getElementById('withdraw-btn').addEventListener('click', handleWithdrawal);
+            document.getElementById('home-withdraw-btn').addEventListener('click', () => navigateTo('wallet-page'));
+            document.getElementById('apply-referral-btn').addEventListener('click', handleApplyReferralCode);
+            document.getElementById('update-name-btn').addEventListener('click', handleUpdateName);
+            withdrawMethodSelect.addEventListener('change', updateDynamicPaymentFields);
+            document.getElementById('alert-ok-btn').addEventListener('click', hideAlert);
+
+            // Admin Panel Listeners (All Admin actions now call Cloud Functions)
+            document.getElementById('admin-save-config-btn').addEventListener('click', handleAdminAction.bind(null, 'saveConfig'));
+            document.getElementById('admin-send-notif-btn').addEventListener('click', handleAdminAction.bind(null, 'sendNotification'));
+            document.getElementById('admin-lookup-btn').addEventListener('click', handleUserLookup);
+            document.getElementById('admin-block-btn').addEventListener('click', () => handleAdminAction('blockUser'));
+            document.getElementById('admin-unblock-btn').addEventListener('click', () => handleAdminAction('unblockUser'));
+            document.getElementById('admin-load-withdrawals-btn').addEventListener('click', loadPendingWithdrawals);
+        }
+        
+        // --- Profile Handler ---
+        async function handleUpdateName() {
+            if (!currentUID || !userData) return showAlert("App not initialized. Please reload.");
+            const newName = document.getElementById('profile-name-input').value.trim();
+            if (!newName) return showAlert("Please enter a new name.");
+
+            loader.style.display = 'flex';
+            try {
+                // This will succeed if the user's own 'update' rule is set correctly
+                const userRef = doc(db, "users", currentUID);
+                await updateDoc(userRef, { name: newName });
+                userData.name = newName; 
+                updateUI();
+                showAlert("Name updated successfully!");
+                document.getElementById('profile-name-input').value = '';
+            } catch (error) {
+                console.error("Error updating name:", error);
+                showAlert("Failed to update name. Check Firestore rules.");
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+        
+        // --- Notification Handlers ---
+        async function checkNewNotifications() {
+             const lastCheck = userData.lastNotificationCheck;
+             if (!lastCheck || typeof lastCheck.seconds === 'undefined') {
+                 notificationDot.style.display = 'none';
+                 return;
+             }
+             const q = query(collection(db, "notifications"), where("createdAt", ">", lastCheck), limit(1));
+             const querySnapshot = await getDocs(q);
+             notificationDot.style.display = querySnapshot.empty ? 'none' : 'block';
+        }
+
+        async function loadNotifications() {
+            const listEl = document.getElementById('notifications-list');
+            listEl.innerHTML = '<p class="text-gray-400">Loading...</p>';
+            notificationDot.style.display = 'none';
+            const q = query(collection(db, "notifications"), orderBy("createdAt", "desc"));
+            try {
+                const querySnapshot = await getDocs(q);
+                if (querySnapshot.empty) {
+                    listEl.innerHTML = '<p class="text-gray-400 text-center">No notifications available.</p>';
+                    return;
+                }
+                listEl.innerHTML = '';
+                querySnapshot.forEach(doc => {
+                    const msg = doc.data();
+                    const date = msg.createdAt ? msg.createdAt.toDate().toLocaleDateString() : 'N/A';
+                    listEl.innerHTML += `<div class="card-bg p-4 rounded-lg"><div class="flex justify-between items-center mb-1"><h3 class="font-bold">${msg.title}</h3><p class="text-xs text-gray-400">${date}</p></div><p class="text-sm text-gray-700">${msg.message}</p></div>`; 
+                });
+                await updateDoc(doc(db, "users", currentUID), { lastNotificationCheck: serverTimestamp() });
+            } catch (error) {
+                console.error("Error loading notifications:", error);
+                listEl.innerHTML = '<p class="text-red-400">Notifications load karne mein error aayi. Check rules.</p>';
+            }
+        }
+        
+        // --- Task and Reward Handlers (Uses Cloud Function) ---
+        window.claimReward = async (type) => {
+            if (!currentUID || !userData) return showAlert("App not initialized. Please reload.");
+            
+            const adsLeft = Math.max(0, (appConfig.dailyAdLimit || 120) - userData.dailyAdCount);
+            if (adsLeft <= 0) {
+                showAlert("Daily ad limit reached. Please try again tomorrow.");
+                return;
+            }
+
+            loader.style.display = 'flex';
+            let adSuccessful = false;
+            showAlert(`Showing Ad: ${type}. Please wait 3 seconds...`);
+            
+            // --- Ad Display Simulation ---
+            await new Promise(resolve => setTimeout(resolve, 3000)); 
+            adSuccessful = true; // Assume success for demo
+
+            loader.style.display = 'none';
+            hideAlert();
+
+            if (!adSuccessful) {
+                showAlert("Ad failed to load or was closed prematurely.");
+                return;
+            }
+            
+            try {
+                const claimAdReward = httpsCallable(functions, 'claimAdReward');
+                
+                const result = await claimAdReward({ rewardType: type, uid: currentUID });
+                
+                await fetchUserData(); 
+                updateUI();
+                showAlert(result.data.message || `Successfully claimed reward!`);
+                
+            } catch (error) {
+                console.error("Claim reward error:", error);
+                const errorMessage = error.details?.message || error.message;
+                showAlert(`Claim Failed: ${errorMessage}`);
+            }
+        };
+
+        // --- Wallet & Withdrawal Handlers (Uses Cloud Function) ---
+        async function handleWithdrawal() {
+            if (!currentUID || !userData) return showAlert("App not initialized. Please reload.");
+
+            const amountInput = document.getElementById('withdraw-amount');
+            const methodInput = document.getElementById('withdraw-method');
+            const detailsInput = document.getElementById('payment-detail-input');
+
+            const amount = parseInt(amountInput.value); 
+            const method = methodInput.value;
+            const paymentDetails = detailsInput.value.trim();
+            
+            if (isNaN(amount) || amount <= 0) return showAlert("Please enter a valid amount.");
+            if (amount < (appConfig.minWithdrawal || 5000)) return showAlert(`Minimum withdrawal is ${appConfig.minWithdrawal || 5000} Coins.`);
+            if (!paymentDetails) return showAlert("Please enter your payment details/phone number.");
+            if (userData.balance < amount) return showAlert("Insufficient balance.");
+
+            loader.style.display = 'flex';
+            
+            try {
+                const requestWithdrawal = httpsCallable(functions, 'requestWithdrawal');
+                const result = await requestWithdrawal({ amount, method, paymentDetails, uid: currentUID });
+
+                await fetchUserData(); 
+                updateUI();
+                loadWithdrawalHistory();
+                showAlert(result.data.message || "Withdrawal request submitted successfully!");
+
+                amountInput.value = '';
+                detailsInput.value = '';
+                
+            } catch (error) {
+                console.error("Withdrawal error:", error);
+                const errorMessage = error.details?.message || error.message;
+                showAlert(`Withdrawal Failed: ${errorMessage}`);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+        
+        async function loadWithdrawalHistory() {
+            const historyList = document.getElementById('withdrawal-history-list');
+            historyList.innerHTML = '<p class="text-gray-400">History load ho rahi hai...</p>';
+            
+            const q = query(collection(db, "withdrawals"), where("userId", "==", currentUID), orderBy("requestedAt", "desc"));
+            try {
+                const querySnapshot = await getDocs(q);
+                 if (querySnapshot.empty) {
+                    historyList.innerHTML = '<p class="text-gray-400 text-center">You have not made any withdrawal yet.</p>';
+                    return;
+                }
+                historyList.innerHTML = '';
+                querySnapshot.forEach(doc => {
+                    const request = doc.data();
+                    const status = request.status || 'Pending';
+                    let statusColor = 'text-yellow-500';
+                    if (status === 'Approved') statusColor = 'text-green-500';
+                    if (status === 'Rejected') statusColor = 'text-red-500';
+
+                    const date = request.requestedAt ? request.requestedAt.toDate().toLocaleDateString() : 'N/A';
+
+                    historyList.innerHTML += `
+                        <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold">${request.amount} Coins</h4>
+                                <p class="text-xs text-gray-400">${request.method} (${request.paymentDetails})</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold ${statusColor}">${status}</p>
+                                <p class="text-xs text-gray-400">${date}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error("Error loading withdrawal history:", error);
+                listEl.innerHTML = '<p class="text-red-400 text-center">Could not load history. Check rules.</p>';
+            }
+        }
+
+        // --- Referral Handlers (Uses Cloud Function) ---
+        function copyReferralCode() {
+            const code = referralCodeEl.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showAlert('Referral Code Copied!');
+            }).catch(err => {
+                console.error('Could not copy text: ', err);
+                showAlert('Failed to copy code.');
+            });
+        }
+
+        function shareReferralCode() {
+            const code = referralCodeEl.textContent;
+            const shareText = `Earn money by completing simple tasks! Use my referral code: ${code}. Sign up here: [Your App Link]`;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Refer & Earn',
+                    text: shareText,
+                }).catch(error => console.error('Error sharing', error));
+            } else {
+                showAlert('Sharing not supported. Please copy the code manually.');
+            }
+        }
+
+        async function handleApplyReferralCode() {
+             if (userData.referredBy) return showAlert("You have already used a referral code.");
+             const enteredCode = document.getElementById('enter-referral-code').value.trim().toUpperCase();
+             if (!enteredCode) return showAlert("Please enter a referral code.");
+
+             loader.style.display = 'flex';
+             try {
+                const applyReferral = httpsCallable(functions, 'applyReferral');
+                const result = await applyReferral({ code: enteredCode, uid: currentUID });
+                
+                await fetchUserData(); 
+                updateUI();
+                showAlert(result.data.message || "Referral code applied successfully! You earned bonus coins.");
+             } catch (error) {
+                console.error("Referral error:", error);
+                const errorMessage = error.details?.message || error.message;
+                showAlert(`Referral Failed: ${errorMessage}`);
+             } finally {
+                loader.style.display = 'none';
+             }
+        }
+
+        // --- Admin Logic (Now uses Cloud Functions for all write/update ops) ---
+
+        function checkAdminAccess() {
+            const isAdmin = currentUID === ADMIN_UID;
+            const adminContentEl = document.getElementById('admin-content');
+            const adminStatusEl = document.getElementById('admin-status');
+            
+            if (isAdmin) {
+                adminContentEl.classList.remove('hidden');
+                adminStatusEl.classList.add('hidden');
+                loadPendingWithdrawals(); 
+                document.getElementById('admin-min-withdrawal').value = appConfig.minWithdrawal;
+                document.getElementById('admin-daily-ad-limit').value = appConfig.dailyAdLimit;
+            } else {
+                adminContentEl.classList.add('hidden');
+                adminStatusEl.textContent = "Error: You are not authorized to view the Admin Panel.";
+                adminStatusEl.classList.remove('hidden');
+            }
+            return isAdmin;
+        }
+
+        const originalNavigateTo = window.navigateTo;
+        window.navigateTo = (pageId) => {
+            originalNavigateTo(pageId);
+            if (pageId === 'admin-page') {
+                checkAdminAccess();
+            }
+        };
+
+        async function handleAdminAction(actionType) {
+            if (!checkAdminAccess()) return;
+            loader.style.display = 'flex';
+            
+            let data = { adminUid: currentUID };
+            let functionName = '';
+            let targetUid = '';
+            
+            try {
+                switch (actionType) {
+                    case 'saveConfig':
+                        functionName = 'adminSaveConfig';
+                        data.minWithdrawal = parseInt(document.getElementById('admin-min-withdrawal').value);
+                        data.dailyAdLimit = parseInt(document.getElementById('admin-daily-ad-limit').value);
+                        if (isNaN(data.minWithdrawal) || isNaN(data.dailyAdLimit)) { throw { message: "Please enter valid numbers." }; }
+                        break;
+                    case 'sendNotification':
+                        functionName = 'adminSendNotification';
+                        data.title = document.getElementById('admin-notif-title').value.trim();
+                        data.message = document.getElementById('admin-notif-message').value.trim();
+                        if (!data.title || !data.message) { throw { message: "Title and Message cannot be empty." }; }
+                        break;
+                    case 'blockUser':
+                    case 'unblockUser':
+                        functionName = 'adminUpdateUserStatus';
+                        targetUid = document.getElementById(actionType === 'blockUser' ? 'admin-block-btn' : 'admin-unblock-btn').dataset.targetUid;
+                        data.targetUid = targetUid;
+                        data.isBlocked = actionType === 'blockUser';
+                        break;
+                    default:
+                        loader.style.display = 'none';
+                        return showAlert("Invalid Admin Action.");
+                }
+
+                const adminCallable = httpsCallable(functions, functionName);
+                const result = await adminCallable(data);
+
+                if (actionType === 'saveConfig') {
+                    appConfig.minWithdrawal = data.minWithdrawal;
+                    appConfig.dailyAdLimit = data.dailyAdLimit;
+                    updateUI(); 
+                }
+                if (actionType === 'sendNotification') {
+                    document.getElementById('admin-notif-title').value = '';
+                    document.getElementById('admin-notif-message').value = '';
+                }
+                if (actionType === 'blockUser' || actionType === 'unblockUser') {
+                    await handleUserLookup(); 
+                }
+                
+                showAlert(result.data.message);
+                
+            } catch (error) {
+                console.error(`Admin Action (${actionType}) Error:`, error);
+                const errorMessage = error.details?.message || error.message;
+                showAlert(`Action Failed: ${errorMessage}`);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+
+        async function handleUserLookup() {
+            if (!checkAdminAccess()) return;
+            loader.style.display = 'flex';
+            const uidToLookup = document.getElementById('admin-user-uid-lookup').value.trim();
+            const detailsEl = document.getElementById('admin-user-details');
+            const blockBtn = document.getElementById('admin-block-btn');
+            const unblockBtn = document.getElementById('admin-unblock-btn');
+
+            detailsEl.innerHTML = 'Loading...';
+            blockBtn.classList.add('hidden');
+            unblockBtn.classList.add('hidden');
+
+            try {
+                // Direct read for lookup is acceptable if admin rules allow, otherwise this needs a Cloud Function too.
+                const userRef = doc(db, "users", uidToLookup);
+                const userSnap = await getDoc(userRef);
+
+                if (userSnap.exists()) {
+                    const user = userSnap.data();
+                    const status = user.isBlocked ? '<span class="text-red-500 font-bold">BLOCKED</span>' : '<span class="text-green-500 font-bold">Active</span>';
+                    
+                    detailsEl.innerHTML = `
+                        <p><strong>Name:</strong> ${user.name}</p>
+                        <p><strong>Balance:</strong> ${user.balance} Coins</p>
+                        <p><strong>Status:</strong> ${status}</p>
+                        <p><strong>Referred By:</strong> ${user.referredBy || 'None'}</p>
+                    `;
+
+                    if (user.isBlocked) {
+                        unblockBtn.classList.remove('hidden');
+                        blockBtn.classList.add('hidden');
+                    } else {
+                        blockBtn.classList.remove('hidden');
+                        unblockBtn.classList.add('hidden');
+                    }
+                    
+                    blockBtn.dataset.targetUid = uidToLookup;
+                    unblockBtn.dataset.targetUid = uidToLookup;
+                    
+                } else {
+                    detailsEl.innerHTML = 'User not found.';
+                }
+            } catch (error) {
+                console.error("User lookup error:", error);
+                detailsEl.innerHTML = 'Error fetching user data. Check console.';
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        async function loadPendingWithdrawals() {
+            if (!checkAdminAccess()) return;
+            const listEl = document.getElementById('admin-withdrawal-list');
+            listEl.innerHTML = '<p class="text-gray-500">Loading pending requests...</p>';
+
+            // Direct read is unlikely to work with secure rules. We proceed with the read 
+            // but acknowledge it may fail until a Cloud Function for admin data is used.
+            const q = query(collection(db, "withdrawals"), where("status", "==", "Pending"), orderBy("requestedAt", "asc"));
+            
+            try {
+                const querySnapshot = await getDocs(q);
+                if (querySnapshot.empty) {
+                    listEl.innerHTML = '<p class="text-gray-500">No pending requests.</p>';
+                    return;
+                }
+
+                listEl.innerHTML = '';
+                querySnapshot.forEach(docSnap => {
+                    const request = docSnap.data();
+                    const id = docSnap.id;
+                    const date = request.requestedAt ? request.requestedAt.toDate().toLocaleString() : 'N/A';
+                    
+                    listEl.innerHTML += `
+                        <div class="card-bg p-3 rounded-lg border border-yellow-300 space-y-1">
+                            <p class="font-bold text-lg">${request.amount} Coins ➡️ ${request.method}</p>
+                            <p class="text-sm"><strong>User:</strong> ${request.userId.substring(0, 8)} | <strong>Details:</strong> ${request.paymentDetails}</p>
+                            <p class="text-xs text-gray-500">${date}</p>
+                            <div class="flex space-x-2 mt-2">
+                                <button onclick="handleProcessWithdrawal('${id}', 'Approved', '${request.userId}', ${request.amount})" class="flex-1 p-1 rounded-lg bg-green-500 text-white text-sm">Approve</button>
+                                <button onclick="handleProcessWithdrawal('${id}', 'Rejected', '${request.userId}', ${request.amount})" class="flex-1 p-1 rounded-lg bg-red-500 text-white text-sm">Reject</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+            } catch (error) {
+                console.error("Error loading pending withdrawals:", error);
+                listEl.innerHTML = '<p class="text-red-500">Error loading data. Check Firestore rules or use Cloud Function for admin data.</p>';
+            }
+        }
+
+        // --- Handle Process Withdrawal (Uses Cloud Function) ---
+        window.handleProcessWithdrawal = async (requestId, newStatus, userId, amount) => {
+            if (!checkAdminAccess()) return;
+            if (!confirm(`Are you sure you want to ${newStatus} request ID ${requestId.substring(0, 5)}?`)) return;
+
+            loader.style.display = 'flex';
+            try {
+                const processWithdrawal = httpsCallable(functions, 'adminProcessWithdrawal');
+                
+                const result = await processWithdrawal({ 
+                    requestId, 
+                    newStatus, 
+                    userId, 
+                    amount, 
+                    adminUid: currentUID 
+                });
+                
+                showAlert(result.data.message);
+                
+                loadPendingWithdrawals(); 
+                
+            } catch (error) {
+                console.error("Error processing withdrawal:", error);
+                const errorMessage = error.details?.message || error.message;
+                showAlert(`Failed to process withdrawal: ${errorMessage}.`);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+
+        // --- Initialization Call ---
+        window.onload = () => {
+            lucide.createIcons();
+            setupEventListeners();
+            initializeAppUser(); 
+        };
+    </script>
+</body>
+</html>
